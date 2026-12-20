@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Edit Complaint{% endblock %}
+{% block page_title %}Edit Complaint{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Edit Complaint</h2><p>Modify complaint details and respond — admin only</p></div>
+    <a href="{{ url_for('admin.complaints') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:620px">
+    <div class="card-header">
+        <h3><i class="fas fa-exclamation-circle" style="color:#f0a500;margin-right:8px"></i>Complaint by {{ complaint.user_name }}</h3>
+        <span class="badge orange"><i class="fas fa-shield-alt"></i> Admin Only</span>
+    </div>
+    <div class="card-body">
+        <!-- Read-only citizen info -->
+        <div style="background:#f8faf9;border-radius:10px;padding:14px;margin-bottom:20px;font-size:13px;color:#555">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div><span style="color:#999">Filed by:</span> <strong>{{ complaint.user_name }}</strong></div>
+                <div><span style="color:#999">Filed on:</span> {{ complaint.created_at.strftime('%d %b %Y %H:%M') if complaint.created_at else '—' }}</div>
+            </div>
+            {% if complaint.photo %}
+            <div style="margin-top:10px">
+                <span style="color:#999">Attached Photo:</span>
+                <img src="{{ complaint.photo }}" style="display:block;margin-top:6px;width:100%;max-height:180px;object-fit:cover;border-radius:8px">
+            </div>
+            {% endif %}
+        </div>
+
+        <form method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Complaint Type *</label>
+                    <select name="complaint_type" class="form-control" required>
+                        {% for t in ['Overflowing Bin','Missed Garbage Pickup','Unhygienic Surroundings','Illegal Dumping','Damaged Bin','Bad Odour','Other'] %}
+                        <option {% if complaint.complaint_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nearest Bin</label>
+                    <select name="bin_id" class="form-control">
+                        <option value="">— None —</option>
+                        {% for b in bins %}
+                        <option value="{{ b.bin_id }}" {% if b.bin_id == complaint.bin_id %}selected{% endif %}>
+                            {{ b.bin_id }} — {{ b.location }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description *</label>
+                <textarea name="description" class="form-control" rows="3" required>{{ complaint.description }}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Status *</label>
+                <div style="display:flex;gap:12px;flex-wrap:wrap">
+                    {% for s, color in [('Pending','orange'),('In Progress','blue'),('Resolved','green')] %}
+                    <label style="display:flex;align-items:center;gap:8px;padding:10px 18px;border:2px solid #dde8e2;border-radius:8px;cursor:pointer;flex:1;min-width:120px">
+                        <input type="radio" name="status" value="{{ s }}" {% if complaint.status == s %}checked{% endif %} required>
+                        <span style="font-weight:600">{{ s }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Admin Response / Remarks</label>
+                <textarea name="admin_remarks" class="form-control" rows="3" placeholder="Write your official response to the citizen...">{{ complaint.admin_remarks or '' }}</textarea>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:8px">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                <a href="{{ url_for('admin.complaints') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

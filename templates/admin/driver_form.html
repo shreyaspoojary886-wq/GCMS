@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{% if edit %}Edit Driver{% else %}Add Driver{% endif %}{% endblock %}
+{% block page_title %}{% if edit %}Edit Driver{% else %}Add New Driver{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{% if edit %}Edit Driver{% else %}Add New Driver{% endif %}</h2>
+        <p style="color:#888;font-size:13px;margin-top:4px">
+            <i class="fas fa-shield-alt" style="color:#1a7a4a"></i>
+            Only Admins can add, edit or delete drivers
+        </p>
+    </div>
+    <a href="{{ url_for('admin.drivers') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Drivers</a>
+</div>
+
+<div class="card" style="max-width:520px">
+    <div class="card-header">
+        <h3>
+            {% if edit %}
+            <i class="fas fa-user-edit" style="color:#1a7a4a;margin-right:8px"></i>Edit Driver Details
+            {% else %}
+            <i class="fas fa-user-plus" style="color:#1a7a4a;margin-right:8px"></i>Create Driver Account
+            {% endif %}
+        </h3>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" name="name" class="form-control"
+                       value="{{ driver.name if driver else '' }}"
+                       placeholder="Driver's full name" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address *</label>
+                <input type="email" name="email" class="form-control"
+                       value="{{ driver.email if driver else '' }}"
+                       placeholder="driver@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" name="phone" class="form-control"
+                       value="{{ driver.phone if driver else '' }}"
+                       placeholder="e.g. 9876543210"
+                       pattern="[0-9]{10}" minlength="10" maxlength="10" inputmode="numeric"
+                       title="Enter a 10-digit phone number">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    {% if edit %}New Password <span style="color:#999;font-weight:400">(leave blank to keep current)</span>
+                    {% else %}Password *{% endif %}
+                </label>
+                <input type="password" name="password" class="form-control"
+                       placeholder="{% if edit %}Enter new password to change{% else %}Set a login password{% endif %}"
+                       {% if not edit %}required{% endif %}>
+            </div>
+
+            {% if edit %}
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                    <input type="checkbox" name="is_active"
+                           {% if driver.get('is_active', True) %}checked{% endif %}
+                           style="width:18px;height:18px;accent-color:#1a7a4a">
+                    <span class="form-label" style="margin:0">Account is Active</span>
+                </label>
+            </div>
+            {% endif %}
+
+            <div style="display:flex;gap:12px;margin-top:20px">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    {% if edit %}Save Changes{% else %}Create Driver{% endif %}
+                </button>
+                <a href="{{ url_for('admin.drivers') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Admin authority notice -->
+<div style="max-width:520px;margin-top:16px;padding:14px 18px;background:#fff8e6;border-radius:10px;border-left:4px solid #f0a500;display:flex;gap:12px;align-items:flex-start">
+    <i class="fas fa-exclamation-triangle" style="color:#c07000;margin-top:2px"></i>
+    <div>
+        <p style="font-size:13px;font-weight:700;color:#c07000">Admin Restricted Action</p>
+        <p style="font-size:12px;color:#888;margin-top:2px">Driver accounts can only be created, edited, or deleted by Administrators. Drivers and public users do not have access to this area.</p>
+    </div>
+</div>
+{% endblock %}

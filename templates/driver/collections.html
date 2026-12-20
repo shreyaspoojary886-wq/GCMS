@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My Collections{% endblock %}
+{% block page_title %}My Collections{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>My Collection History</h2></div>
+</div>
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Bin</th><th>Quantity</th><th>Status</th><th>Remarks</th><th>Date</th><th>Photo</th></tr></thead>
+            <tbody>
+            {% for c in collections %}
+            <tr>
+                <td><strong>{{ c.bin_id }}</strong></td>
+                <td>{{ c.quantity }} kg</td>
+                <td>{% if c.status=='Collected'%}<span class="badge green">{{ c.status }}</span>{% elif c.status=='Partially'%}<span class="badge orange">{{ c.status }}</span>{% else %}<span class="badge red">{{ c.status }}</span>{% endif %}</td>
+                <td style="font-size:13px">{{ c.remarks or '—' }}</td>
+                <td style="font-size:12px">{{ c.timestamp.strftime('%d %b %Y %H:%M') if c.timestamp else '—' }}</td>
+                <td>{% if c.arrival_photo %}<img src="{{ c.arrival_photo }}" style="width:48px;height:48px;object-fit:cover;border-radius:6px">{% else %}—{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:40px;color:#999">No collections recorded yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

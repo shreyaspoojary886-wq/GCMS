@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Complaints{% endblock %}
+{% block page_title %}My Complaints{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Complaint History</h2></div>
+    <a href="{{ url_for('public.new_complaint') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Complaint</a>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+{% for c in complaints %}
+<div class="card">
+    <div class="card-body">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+                    <span class="badge blue">{{ c.complaint_type }}</span>
+                    {% if c.status=='Pending'%}<span class="badge orange">{{ c.status }}</span>{% elif c.status=='Resolved'%}<span class="badge green">{{ c.status }}</span>{% else %}<span class="badge blue">{{ c.status }}</span>{% endif %}
+                    {% if c.bin_id %}<span class="badge gray"><i class="fas fa-trash"></i> {{ c.bin_id }}</span>{% endif %}
+                </div>
+                <p style="font-size:14px;color:#444">{{ c.description }}</p>
+                {% if c.admin_remarks %}
+                <div style="margin-top:10px;padding:10px;background:#f0f9f5;border-radius:8px;border-left:3px solid #1a7a4a">
+                    <p style="font-size:12px;font-weight:700;color:#1a7a4a;margin-bottom:2px">ADMIN RESPONSE</p>
+                    <p style="font-size:13px;color:#444">{{ c.admin_remarks }}</p>
+                </div>
+                {% endif %}
+            </div>
+            <div style="text-align:right">
+                {% if c.photo %}<img src="{{ c.photo }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;margin-bottom:8px">{% endif %}
+                <p style="font-size:12px;color:#888">{{ c.created_at.strftime('%d %b %Y, %H:%M') if c.created_at else '' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card"><div class="card-body" style="text-align:center;padding:48px;color:#999">
+    <i class="fas fa-clipboard" style="font-size:36px;color:#d5e3da;display:block;margin-bottom:12px"></i>
+    <p>You haven't filed any complaints yet.</p>
+    <a href="{{ url_for('public.new_complaint') }}" class="btn btn-primary" style="margin-top:14px">File First Complaint</a>
+</div></div>
+{% endfor %}
+</div>
+{% endblock %}

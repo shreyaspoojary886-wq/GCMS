@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Record Collection{% endblock %}
+{% block page_title %}Record Collection{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Record Collection</h2><p>{{ route.route_name }} — {{ route.date }}</p></div>
+    <a href="{{ url_for('driver.my_routes') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-map-marker-alt" style="color:#1a7a4a;margin-right:8px"></i>Location</h3></div>
+        <div class="card-body">
+            <div id="locationStatus" style="padding:16px;background:#f0f9f5;border-radius:8px;text-align:center;color:#888;margin-bottom:16px">
+                <i class="fas fa-location-arrow" style="font-size:24px;color:#c5d8cd;margin-bottom:8px;display:block"></i>
+                <p>Click to get your current location</p>
+            </div>
+            <button type="button" class="btn btn-primary" style="width:100%" onclick="getLocation()">
+                <i class="fas fa-location-arrow"></i> Get My Location
+            </button>
+            <input type="hidden" id="lat" name="lat">
+            <input type="hidden" id="lng" name="lng">
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-route" style="color:#1a7a4a;margin-right:8px"></i>Route Bins</h3></div>
+        <div class="card-body">
+            {% for b in bins %}
+            <div style="padding:10px;background:#f8faf9;border-radius:8px;margin-bottom:8px;font-size:14px">
+                <strong>{{ b.bin_id }}</strong> — {{ b.location }}
+                <br><small style="color:#888">{{ b.address }}</small>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:24px">
+    <div class="card-header"><h3>Submit Collection Report</h3></div>
+    <div class="card-body">
+        <form method="POST" id="collectionForm">
+            <input type="hidden" name="lat" id="formLat">
+            <input type="hidden" name="lng" id="formLng">
+            <input type="hidden" name="arrival_photo" id="arrivalPhotoData">
+            <input type="hidden" name="completion_photo" id="completionPhotoData">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Select Bin *</label>
+                    <select name="bin_id" class="form-control" required>
+                        <option value="">— Select Bin —</option>
+                        {% for b in bins %}
+                        <option value="{{ b.bin_id }}">{{ b.bin_id }} — {{ b.location }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Quantity Collected (kg) *</label>
+                    <input type="number" name="quantity" class="form-control" placeholder="e.g. 45" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Collection Status</label>
+                <div style="padding:12px 16px;border-radius:8px;background:#f8faf9;display:flex;align-items:center;gap:12px">
+                    <strong id="statusDisplay" style="font-weight:700;color:#1a7a4a">—</strong>
+                    <span id="statusHint" style="color:#666;font-size:13px">(Automatically set based on selected bin capacity and reported quantity)</span>
+                </div>
+                <input type="hidden" name="status" id="statusInput" required>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Arrival Photo (Geo-tagged)</label>
+                    <div class="photo-capture-btn" onclick="openCamera('arrival')">
+                        <i class="fas fa-camera" style="font-size:28px;margin-bottom:8px;display:block"></i>
+                        <p style="font-size:13px">Take Arrival Photo</p>
+                    </div>
+                    <img id="arrivalPreview" src="" alt="" style="display:none" class="photo-preview">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Completion Photo</label>
+                    <div class="photo-capture-btn" onclick="openCamera('completion')">
+                        <i class="fas fa-camera" style="font-size:28px;margin-bottom:8px;display:block"></i>
+                        <p style="font-size:13px">Take Completion Photo</p>
+                    </div>
+                    <img id="completionPreview" src="" alt="" style="display:none" class="photo-preview">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Remarks (if incomplete)</label>
+                <textarea name="remarks" class="form-control" rows="3" placeholder="Describe any issues encountered..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="min-width:200px"><i class="fas fa-check"></i> Submit Report</button>
+        </form>
+    </div>
+</div>
+
+<!-- Camera modal -->
+<div id="cameraModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:999;align-items:center;justify-content:center">
+    <div style="background:white;border-radius:16px;padding:20px;max-width:420px;width:90%;text-align:center">
+        <h4 style="font-family:Syne;margin-bottom:14px">Take Photo</h4>
+        <video id="videoFeed" autoplay style="width:100%;border-radius:8px;margin-bottom:12px"></video>
+        <canvas id="canvas" style="display:none"></canvas>
+        <div style="display:flex;gap:10px;justify-content:center">
+            <button onclick="capturePhoto()" class="btn btn-primary"><i class="fas fa-camera"></i> Capture</button>
+            <button onclick="closeCamera()" class="btn btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+<!-- File input fallback -->
+<input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(event)">
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentPhotoType = 'arrival';
+let stream = null;
+
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(pos) {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            document.getElementById('formLat').value = lat;
+            document.getElementById('formLng').value = lng;
+            document.getElementById('locationStatus').innerHTML = `
+                <i class="fas fa-check-circle" style="font-size:24px;color:#1a7a4a;margin-bottom:8px;display:block"></i>
+                <strong style="color:#1a7a4a">Location Captured</strong>
+                <p style="font-size:12px;color:#888;margin-top:4px">${lat}, ${lng}</p>
+            `;
+        }, function(err) {
+            document.getElementById('locationStatus').innerHTML = `<p style="color:#e04040">Location access denied. Please enable GPS.</p>`;
+        });
+    }
+}
+
+function openCamera(type) {
+    currentPhotoType = type;
+    if (window.innerWidth <= 600) {
+        document.getElementById('fileInput').click();
+        return;
+    }
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(s => {
+                stream = s;
+                document.getElementById('videoFeed').srcObject = s;
+                document.getElementById('cameraModal').style.display = 'flex';
+            })
+            .catch(() => document.getElementById('fileInput').click());
+    } else {
+        document.getElementById('fileInput').click();
+    }
+}
+
+function capturePhoto() {
+    const video = document.getElementById('videoFeed');
+    const canvas = document.getElementById('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    const data = canvas.toDataURL('image/jpeg', 0.8);
+    setPhoto(data);
+    closeCamera();
+}
+
+function closeCamera() {
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    document.getElementById('cameraModal').style.display = 'none';
+}
+
+function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => setPhoto(ev.target.result);
+    reader.readAsDataURL(file);
+}
+
+function setPhoto(data) {
+    if (currentPhotoType === 'arrival') {
+        document.getElementById('arrivalPhotoData').value = data;
+        const prev = document.getElementById('arrivalPreview');
+        prev.src = data; prev.style.display = 'block';
+    } else {
+        document.getElementById('completionPhotoData').value = data;
+        const prev = document.getElementById('completionPreview');
+        prev.src = data; prev.style.display = 'block';
+    }
+}
+
+// Auto-get location on load
+getLocation();
+// ----------------- Auto status logic -----------------
+// Build bin capacity map
+const binCapacities = {
+    {% for b in bins %}
+    "{{ b.bin_id }}": {{ b.get('capacity', 0) }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+};
+
+function computeStatus() {
+    const binSel = document.querySelector('select[name="bin_id"]');
+    const qtyEl = document.querySelector('input[name="quantity"]');
+    const statusInput = document.getElementById('statusInput');
+    const statusDisplay = document.getElementById('statusDisplay');
+
+    const binId = binSel ? binSel.value : '';
+    const cap = binId && binCapacities[binId] ? Number(binCapacities[binId]) : 0;
+    const qty = qtyEl && qtyEl.value !== '' ? Number(qtyEl.value) : 0;
+
+    let status = 'Not Collected';
+    if (qty > 0) {
+        if (cap > 0 && qty >= cap) status = 'Collected';
+        else status = 'Partially';
+    }
+
+    statusInput.value = status;
+    statusDisplay.textContent = status;
+    // color
+    if (status === 'Collected') { statusDisplay.style.color = '#1a7a4a'; }
+    else if (status === 'Partially') { statusDisplay.style.color = '#c07000'; }
+    else { statusDisplay.style.color = '#e04040'; }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const binSel = document.querySelector('select[name="bin_id"]');
+    const qtyEl = document.querySelector('input[name="quantity"]');
+    if (binSel) binSel.addEventListener('change', computeStatus);
+    if (qtyEl) qtyEl.addEventListener('input', computeStatus);
+    // initialize
+    computeStatus();
+    // ensure status computed before submit
+    const form = document.getElementById('collectionForm');
+    if (form) form.addEventListener('submit', computeStatus);
+});
+</script>
+{% endblock %}

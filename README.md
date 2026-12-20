@@ -1,4 +1,3 @@
-# GCMS
 # 🗑️ Garbage Collection Management System (GCMS) v5.1
 
 A full-stack web application for managing municipal waste collection with role-based dashboards for Admins, Drivers, and Citizens.

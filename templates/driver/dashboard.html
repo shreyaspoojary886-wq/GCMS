@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Driver Dashboard{% endblock %}
+{% block page_title %}Driver Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.eco-banner { background:linear-gradient(135deg,#1c3328 0%,#1a7a4a 60%,#2da866 100%); border-radius:16px; padding:28px 32px; margin-bottom:24px; position:relative; overflow:hidden; }
+.eco-banner::after { content:''; position:absolute; bottom:-40px; right:-40px; width:160px; height:160px; background:rgba(255,255,255,0.05); border-radius:50%; }
+.eco-banner h2 { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:white; margin-bottom:6px; }
+.eco-banner p  { color:rgba(255,255,255,0.75); font-size:13px; line-height:1.6; max-width:480px; }
+.eco-tag { background:rgba(255,255,255,0.15); color:white; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:600; }
+.eco-leaf { font-size:64px; opacity:.1; position:absolute; right:28px; top:50%; transform:translateY(-50%); }
+.driver-eco-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+.driver-eco-card { background:white; border-radius:14px; padding:20px; box-shadow:0 4px 24px rgba(15,31,23,.09); border-top:4px solid #1a7a4a; }
+.driver-eco-card.blue { border-top-color:#3a8fc9; }
+.driver-eco-card.orange { border-top-color:#f0a500; }
+.driver-eco-card .dec { font-size:32px; margin-bottom:8px; }
+.driver-eco-card h4 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-bottom:4px; }
+.driver-eco-card p  { font-size:12px; color:#6b7a72; line-height:1.5; }
+.eco-pledge { background:#e8f5ee; border-radius:12px; padding:16px 20px; margin-bottom:24px; border-left:4px solid #1a7a4a; display:flex; align-items:flex-start; gap:14px; }
+.eco-pledge i { font-size:22px; color:#1a7a4a; margin-top:2px; flex-shrink:0; }
+.eco-pledge h4 { font-family:'Syne',sans-serif; font-size:14px; margin-bottom:4px; color:#0f1f17; }
+.eco-pledge p  { font-size:13px; color:#4a6356; line-height:1.5; }
+@media(max-width:700px){ .driver-eco-grid{grid-template-columns:1fr;} }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ENVIRONMENT AWARENESS BANNER -->
+<div class="eco-banner">
+    <div>
+        <h2>🚛 You Are an Environmental Hero</h2>
+        <p>Each bin you collect prevents hazardous waste from reaching our rivers, soil, and air. Your daily route makes a measurable difference to the health of your community and the planet.</p>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <span class="eco-tag">🌱 Cleaner Streets</span>
+            <span class="eco-tag">💚 Healthier Community</span>
+            <span class="eco-tag">🌍 Less Landfill</span>
+        </div>
+    </div>
+    <i class="fas fa-recycle eco-leaf"></i>
+</div>
+
+<!-- ECO AWARENESS CARDS FOR DRIVERS -->
+<div class="driver-eco-grid">
+    <div class="driver-eco-card">
+        <div class="dec">🌡️</div>
+        <h4>Reduce Carbon Footprint</h4>
+        <p>Completing your full route without skipping bins prevents decomposing waste from releasing methane — a gas 25x more harmful than CO₂.</p>
+    </div>
+    <div class="driver-eco-card blue">
+        <div class="dec">📸</div>
+        <h4>Geo-Tagged Proof Matters</h4>
+        <p>Your photos and GPS data help build accountability and allow supervisors to verify clean, complete waste removal — no guesswork needed.</p>
+    </div>
+    <div class="driver-eco-card orange">
+        <div class="dec">⏱️</div>
+        <h4>Timely Collection Saves Lives</h4>
+        <p>Waste left over 48 hours attracts disease-carrying pests. Your punctuality directly protects public health and prevents outbreaks.</p>
+    </div>
+</div>
+
+<!-- DRIVER ECO PLEDGE -->
+<div class="eco-pledge">
+    <i class="fas fa-hand-holding-heart"></i>
+    <div>
+        <h4>Driver's Environmental Commitment</h4>
+        <p>As a waste collection driver, you commit to completing every assigned bin, reporting missed pickups honestly, and handling waste responsibly — because every action you take shapes the environment your community lives in.</p>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-route"></i></div><div class="stat-info"><h3>{{ stats.total_routes }}</h3><p>Total Routes</p></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3>{{ stats.completed }}</h3><p>Completed</p></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-clock"></i></div><div class="stat-info"><h3>{{ stats.pending }}</h3><p>Pending</p></div></div>
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-clipboard-list"></i></div><div class="stat-info"><h3>{{ stats.total_collections }}</h3><p>Collections Done</p></div></div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>Assigned Routes</h3><a href="{{ url_for('driver.my_routes') }}" class="btn btn-secondary btn-sm">View All</a></div>
+        <div class="table-wrap"><table><thead><tr><th>Route</th><th>Date</th><th>Bins</th><th>Status</th></tr></thead><tbody>
+        {% for r in routes %}
+        <tr><td><strong>{{ r.route_name }}</strong></td><td>{{ r.date }}</td><td>{{ r.bin_ids|length }}</td><td>
+            {% if r.status=='Completed'%}<span class="badge green">{{ r.status }}</span>{% else %}<span class="badge orange">{{ r.status }}</span>{% endif %}
+        </td></tr>
+        {% else %}<tr><td colspan="4" style="text-align:center;padding:24px;color:#999">No routes assigned</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>Recent Collections</h3><a href="{{ url_for('driver.my_collections') }}" class="btn btn-secondary btn-sm">View All</a></div>
+        <div class="table-wrap"><table><thead><tr><th>Bin</th><th>Qty</th><th>Status</th></tr></thead><tbody>
+        {% for c in collections %}
+        <tr><td>{{ c.bin_id }}</td><td>{{ c.quantity }} kg</td><td>
+            {% if c.status=='Collected'%}<span class="badge green">{{ c.status }}</span>
+            {% elif c.status=='Partially'%}<span class="badge orange">{{ c.status }}</span>
+            {% else %}<span class="badge red">{{ c.status }}</span>{% endif %}
+        </td></tr>
+        {% else %}<tr><td colspan="3" style="text-align:center;padding:24px;color:#999">No collections yet</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+</div>
+
+{% set chatbot_api = url_for('driver.chat') %}
+<div id="chatbot-wrapper">
+    {% include 'chatbot.html' %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const widget = document.getElementById('chatbot-widget');
+        if (widget) {
+            widget.setAttribute('data-api-url', '{{ chatbot_api }}');
+        }
+    });
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Empty block for extension -->{% endblock %}

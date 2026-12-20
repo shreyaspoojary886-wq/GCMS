@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Collections{% endblock %}
+{% block page_title %}Collection Records{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Collection Records</h2><p>All geo-tagged collection submissions — admin full control</p></div>
+</div>
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Bin ID</th><th>Quantity</th><th>Status</th><th>Location</th><th>Remarks</th><th>Timestamp</th><th>Photo</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for c in collections %}
+            <tr>
+                <td><strong>{{ c.bin_id }}</strong></td>
+                <td>{{ c.quantity }} kg</td>
+                <td>
+                    {% if c.status == 'Collected' %}<span class="badge green">{{ c.status }}</span>
+                    {% elif c.status == 'Partially' %}<span class="badge orange">{{ c.status }}</span>
+                    {% else %}<span class="badge red">{{ c.status }}</span>{% endif %}
+                </td>
+                <td style="font-size:12px;color:#888">{{ c.lat or '—' }}, {{ c.lng or '—' }}</td>
+                <td style="font-size:13px;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.remarks or '—' }}</td>
+                <td style="font-size:12px">{{ c.timestamp.strftime('%d %b %Y %H:%M') if c.timestamp else '—' }}</td>
+                <td>
+                    {% if c.arrival_photo %}
+                    <button onclick="showPhoto('{{ c.arrival_photo }}', '{{ c.lat or "" }}', '{{ c.lng or "" }}', '{{ c.timestamp.strftime("%d %b %Y %H:%M") if c.timestamp else "" }}')" class="btn btn-secondary btn-sm"><i class="fas fa-camera"></i></button>
+                    {% else %}—{% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:8px">
+                        <a href="{{ url_for('admin.edit_collection', collection_id=c._id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</a>
+                        <button onclick="confirmDelete('{{ c._id }}','{{ c.bin_id }}')" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align:center;padding:40px;color:#999">No collection records yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div style="display:flex;justify-content:center;margin-top:20px">
+        <div style="display:flex;gap:8px;align-items:center">
+            {% if page > 1 %}
+            <a href="{{ url_for('admin.collections', page=page-1) }}" class="btn btn-secondary btn-sm"><i class="fas fa-chevron-left"></i> Previous</a>
+            {% endif %}
+            
+            {% for p in range(max(1, page-2), min(total_pages+1, page+3)) %}
+            {% if p == page %}
+            <span class="btn btn-primary btn-sm" style="cursor:default">{{ p }}</span>
+            {% else %}
+            <a href="{{ url_for('admin.collections', page=p) }}" class="btn btn-outline btn-sm">{{ p }}</a>
+            {% endif %}
+            {% endfor %}
+            
+            {% if page < total_pages %}
+            <a href="{{ url_for('admin.collections', page=page+1) }}" class="btn btn-secondary btn-sm">Next <i class="fas fa-chevron-right"></i></a>
+            {% endif %}
+        </div>
+    </div>
+    <div style="text-align:center;margin-top:10px;color:#666;font-size:14px">
+        Showing {{ (page-1)*50 + 1 }} to {{ min(page*50, total_collections) }} of {{ total_collections }} collections
+    </div>
+    {% endif %}
+</div>
+
+<!-- Photo modal -->
+<div id="photoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999;align-items:center;justify-content:center">
+    <div style="background:white;border-radius:16px;padding:20px;max-width:400px;width:90%">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h4 style="font-family:Syne">Collection Photo</h4>
+            <button onclick="closePhoto()" style="background:none;border:none;font-size:20px;cursor:pointer">&times;</button>
+        </div>
+        <div id="photoMeta" style="font-size:13px;color:#555;margin-bottom:12px;line-height:1.5">
+            <div><strong>Recorded:</strong> <span id="photoTimestamp">—</span></div>
+            <div><strong>Geo location:</strong> <span id="photoLocation">—</span></div>
+        </div>
+        <img id="photoImg" src="" style="width:100%;border-radius:8px;max-height:350px;object-fit:contain">
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+    <div style="background:white;border-radius:16px;padding:32px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+        <div style="width:60px;height:60px;background:#ffe8e8;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;color:#e04040">
+            <i class="fas fa-trash-alt"></i>
+        </div>
+        <h3 style="font-family:Syne;margin-bottom:8px">Delete Collection Record?</h3>
+        <p style="color:#6b7a72;font-size:14px;margin-bottom:24px">Delete collection for bin <strong id="binName"></strong>? This cannot be undone.</p>
+        <form id="deleteForm" method="POST">
+            <div style="display:flex;gap:12px;justify-content:center">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Yes, Delete</button>
+                <button type="button" onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function showPhoto(data, lat, lng, timestamp) {
+    document.getElementById('photoImg').src = data;
+    document.getElementById('photoTimestamp').textContent = timestamp || '—';
+    document.getElementById('photoLocation').textContent = (lat && lng) ? lat + ', ' + lng : '—';
+    document.getElementById('photoModal').style.display = 'flex';
+}
+function closePhoto() { document.getElementById('photoModal').style.display='none'; }
+function confirmDelete(id, binId) {
+    document.getElementById('binName').textContent = binId;
+    document.getElementById('deleteForm').action = '/admin/collections/delete/' + id;
+    document.getElementById('deleteModal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('deleteModal').style.display='none'; }
+document.getElementById('deleteModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+</script>
+{% endblock %}

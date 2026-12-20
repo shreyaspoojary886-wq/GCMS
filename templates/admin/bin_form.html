@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{% if bin %}Edit Bin{% else %}Add Bin{% endif %}{% endblock %}
+{% block page_title %}{% if bin %}Edit Bin{% else %}Add Bin{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>{% if bin %}Edit Bin{% else %}Add New Bin{% endif %}</h2></div>
+    <a href="{{ url_for('admin.bins') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:700px">
+    <div class="card-body">
+        <form method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Bin ID *</label>
+                    <input type="text" name="bin_id" class="form-control" value="{{ bin.bin_id if bin else '' }}" placeholder="e.g. BIN-001" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Capacity (kg) *</label>
+                    <input type="number" name="capacity" class="form-control" value="{{ bin.capacity if bin else '' }}" placeholder="e.g. 100" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Location Name *</label>
+                <input type="text" name="location" class="form-control" value="{{ bin.location if bin else '' }}" placeholder="e.g. Main Street Junction" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Full Address</label>
+                <textarea name="address" class="form-control" rows="2" placeholder="Full street address">{{ bin.address if bin else '' }}</textarea>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Latitude</label>
+                    <input type="number" step="any" name="lat" class="form-control" id="lat" value="{{ bin.lat if bin else '' }}" placeholder="12.345678">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Longitude</label>
+                    <input type="number" step="any" name="lng" class="form-control" id="lng" value="{{ bin.lng if bin else '' }}" placeholder="75.123456">
+                </div>
+            </div>
+            {% if bin %}
+            <div class="form-group">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-control">
+                    <option {% if bin.status=='Active' %}selected{% endif %}>Active</option>
+                    <option {% if bin.status=='Inactive' %}selected{% endif %}>Inactive</option>
+                    <option {% if bin.status=='Maintenance' %}selected{% endif %}>Maintenance</option>
+                </select>
+            </div>
+            {% endif %}
+            <div style="display:flex;gap:12px;margin-top:8px">
+                <button type="button" class="btn btn-secondary" onclick="getLocation()"><i class="fas fa-location-arrow"></i> Use My Location</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Bin</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(p => {
+            document.getElementById('lat').value = p.coords.latitude.toFixed(6);
+            document.getElementById('lng').value = p.coords.longitude.toFixed(6);
+        });
+    }
+}
+</script>
+{% endblock %}

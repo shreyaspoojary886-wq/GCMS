@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Edit Collection{% endblock %}
+{% block page_title %}Edit Collection{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Edit Collection Record</h2><p>Modify collection details — admin only</p></div>
+    <a href="{{ url_for('admin.collections') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:580px">
+    <div class="card-header">
+        <h3><i class="fas fa-clipboard-check" style="color:#1a7a4a;margin-right:8px"></i>Collection: {{ col.bin_id }}</h3>
+        <span class="badge orange"><i class="fas fa-shield-alt"></i> Admin Only</span>
+    </div>
+    <div class="card-body">
+        <!-- Read-only info -->
+        <div style="background:#f8faf9;border-radius:10px;padding:14px;margin-bottom:20px;font-size:13px;color:#555">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div><span style="color:#999">Driver ID:</span> {{ col.driver_id[:16] }}...</div>
+                <div><span style="color:#999">Route ID:</span> {{ col.route_id[:16] }}...</div>
+                <div><span style="color:#999">GPS:</span> {{ col.lat or '—' }}, {{ col.lng or '—' }}</div>
+                <div><span style="color:#999">Recorded:</span> {{ col.timestamp.strftime('%d %b %Y %H:%M') if col.timestamp else '—' }}</div>
+            </div>
+        </div>
+
+        <form method="POST">
+            <div class="form-group">
+                <label class="form-label">Bin *</label>
+                <select name="bin_id" class="form-control" required>
+                    {% for b in bins %}
+                    <option value="{{ b.bin_id }}" {% if b.bin_id == col.bin_id %}selected{% endif %}>
+                        {{ b.bin_id }} — {{ b.location }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Quantity (kg) *</label>
+                    <input type="number" name="quantity" class="form-control" value="{{ col.quantity }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Collection Status *</label>
+                    <select name="status" class="form-control" required>
+                        <option {% if col.status == 'Collected' %}selected{% endif %}>Collected</option>
+                        <option {% if col.status == 'Partially' %}selected{% endif %}>Partially</option>
+                        <option {% if col.status == 'Not Collected' %}selected{% endif %}>Not Collected</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Remarks</label>
+                <textarea name="remarks" class="form-control" rows="3" placeholder="Any notes...">{{ col.remarks or '' }}</textarea>
+            </div>
+
+            {% if col.arrival_photo %}
+            <div class="form-group">
+                <label class="form-label">Arrival Photo (on record)</label>
+                <img src="{{ col.arrival_photo }}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px">
+            </div>
+            {% endif %}
+
+            <div style="display:flex;gap:12px;margin-top:8px">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                <a href="{{ url_for('admin.collections') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Drivers{% endblock %}
+{% block page_title %}Driver Management{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Driver Management</h2>
+        <p style="color:#888;font-size:13px;margin-top:4px">
+            <i class="fas fa-shield-alt" style="color:#1a7a4a"></i>
+            {{ drivers|length }} registered drivers — only admins can add or remove drivers
+        </p>
+    </div>
+    <a href="{{ url_for('admin.add_driver') }}" class="btn btn-primary">
+        <i class="fas fa-user-plus"></i> Add Driver
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Driver</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions (Admin Only)</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for d in drivers %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div style="width:38px;height:38px;background:#e8f5ee;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#1a7a4a;font-family:Syne;font-size:15px;flex-shrink:0">
+                            {{ d.name[0].upper() }}
+                        </div>
+                        <div>
+                            <strong>{{ d.name }}</strong>
+                            <div style="font-size:11px;color:#aaa">ID: {{ d._id }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ d.email }}</td>
+                <td>{{ d.phone or '—' }}</td>
+                <td>
+                    {% if d.get('is_active', True) %}
+                    <span class="badge green"><i class="fas fa-circle" style="font-size:8px"></i> Active</span>
+                    {% else %}
+                    <span class="badge gray"><i class="fas fa-circle" style="font-size:8px"></i> Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <a href="{{ url_for('admin.edit_driver', driver_id=d._id) }}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <button onclick="confirmDelete('{{ d._id }}', '{{ d.name }}')" class="btn btn-danger btn-sm">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align:center;padding:48px;color:#999">
+                    <i class="fas fa-truck" style="font-size:36px;color:#d5e3da;display:block;margin-bottom:12px"></i>
+                    No drivers registered yet.
+                    <a href="{{ url_for('admin.add_driver') }}" style="color:#1a7a4a;font-weight:600">Add the first driver</a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+    <div style="background:white;border-radius:16px;padding:32px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center">
+        <div style="width:60px;height:60px;background:#ffe8e8;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;color:#e04040">
+            <i class="fas fa-trash-alt"></i>
+        </div>
+        <h3 style="font-family:Syne;font-size:20px;margin-bottom:8px">Delete Driver?</h3>
+        <p style="color:#6b7a72;font-size:14px;margin-bottom:24px">
+            You are about to permanently delete <strong id="driverName"></strong>.<br>
+            This action <strong>cannot be undone</strong>.
+        </p>
+        <form id="deleteForm" method="POST">
+            <div style="display:flex;gap:12px;justify-content:center">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Yes, Delete</button>
+                <button type="button" onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDelete(driverId, driverName) {
+    document.getElementById('driverName').textContent = driverName;
+    document.getElementById('deleteForm').action = '/admin/drivers/delete/' + driverId;
+    document.getElementById('deleteModal').style.display = 'flex';
+}
+function closeModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+</script>
+{% endblock %}

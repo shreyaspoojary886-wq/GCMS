@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}New Complaint{% endblock %}
+{% block page_title %}File a Complaint{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Submit New Complaint</h2><p>Report garbage-related issues in your area</p></div>
+    <a href="{{ url_for('public.my_complaints') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:650px">
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="photo" id="photoData">
+            <div class="form-group">
+                <label class="form-label">Complaint Type *</label>
+                <select name="complaint_type" class="form-control" required>
+                    <option value="">— Select Type —</option>
+                    <option>Overflowing Bin</option>
+                    <option>Missed Garbage Pickup</option>
+                    <option>Unhygienic Surroundings</option>
+                    <option>Illegal Dumping</option>
+                    <option>Damaged Bin</option>
+                    <option>Bad Odour</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nearest Bin (optional)</label>
+                <select name="bin_id" class="form-control">
+                    <option value="">— Select nearby bin —</option>
+                    {% for b in bins %}
+                    <option value="{{ b.bin_id }}">{{ b.bin_id }} — {{ b.location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description *</label>
+                <textarea name="description" class="form-control" rows="4" placeholder="Describe the issue in detail..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Attach Photo (optional)</label>
+                <div class="photo-capture-btn" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-camera" style="font-size:28px;margin-bottom:8px;display:block"></i>
+                    <p style="font-size:13px">Tap to take or upload a photo</p>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
+                <img id="photoPreview" src="" alt="" style="display:none" class="photo-preview">
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Submit Complaint</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+        document.getElementById('photoData').value = ev.target.result;
+        const p = document.getElementById('photoPreview');
+        p.src = ev.target.result; p.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+</script>
+{% endblock %}

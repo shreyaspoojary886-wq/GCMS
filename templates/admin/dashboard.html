@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.eco-banner {
+    background: linear-gradient(135deg, #0f3d22 0%, #1a7a4a 50%, #2da866 100%);
+    border-radius: 16px; padding: 32px 36px; margin-bottom: 28px;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.eco-banner::before { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; background:rgba(255,255,255,0.05); border-radius:50%; }
+.eco-banner::after  { content:''; position:absolute; bottom:-40px; left:30%; width:140px; height:140px; background:rgba(255,255,255,0.04); border-radius:50%; }
+.eco-banner h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:white; margin-bottom:6px; }
+.eco-banner p  { color:rgba(255,255,255,0.75); font-size:14px; max-width:480px; line-height:1.6; }
+.eco-tag { background:rgba(255,255,255,0.15); color:white; padding:5px 14px; border-radius:20px; font-size:12px; font-weight:600; }
+.eco-leaf { font-size:72px; opacity:.12; position:absolute; right:36px; top:50%; transform:translateY(-50%); }
+.eco-tips-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.eco-tip { background:white; border-radius:14px; padding:20px; border-left:4px solid #1a7a4a; box-shadow:0 4px 24px rgba(15,31,23,.09); transition:transform .2s; }
+.eco-tip:hover { transform:translateY(-3px); }
+.eco-tip .ti { font-size:28px; margin-bottom:10px; }
+.eco-tip h4 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-bottom:5px; }
+.eco-tip p  { font-size:12px; color:#6b7a72; line-height:1.5; }
+.eco-impact { background:white; border-radius:14px; padding:24px; box-shadow:0 4px 24px rgba(15,31,23,.09); margin-bottom:28px; border-top:4px solid #1a7a4a; }
+.eco-impact h3 { font-family:'Syne',sans-serif; font-size:15px; margin-bottom:16px; }
+.impact-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.impact-item { text-align:center; padding:16px; background:#e8f5ee; border-radius:10px; }
+.impact-num  { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:#1a7a4a; }
+.impact-label{ font-size:12px; color:#6b7a72; margin-top:2px; }
+.eco-quote { background:#e8f5ee; border-radius:12px; padding:14px 20px; margin-bottom:28px; display:flex; align-items:center; gap:14px; border-left:4px solid #1a7a4a; }
+.eco-quote i { font-size:20px; color:#1a7a4a; flex-shrink:0; }
+.eco-quote p { font-size:14px; font-style:italic; color:#0f1f17; }
+@media(max-width:900px){.eco-tips-grid{grid-template-columns:1fr 1fr;}.impact-grid{grid-template-columns:1fr;}}
+@media(max-width:600px){.eco-tips-grid{grid-template-columns:1fr;}.eco-banner{flex-direction:column;}}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ENVIRONMENT AWARENESS BANNER -->
+<div class="eco-banner">
+    <div>
+        <h2>🌍 Every Collection Makes a Difference</h2>
+        <p>Proper waste management prevents soil contamination, protects waterways, and reduces greenhouse gas emissions. Your work directly contributes to a cleaner, healthier city.</p>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <span class="eco-tag">♻️ Reduce Waste</span>
+            <span class="eco-tag">💧 Save Water</span>
+            <span class="eco-tag">🌱 Green Cities</span>
+            <span class="eco-tag">🌡️ Fight Climate Change</span>
+        </div>
+    </div>
+    <i class="fas fa-leaf eco-leaf"></i>
+</div>
+
+<!-- ROTATING QUOTE -->
+<div class="eco-quote">
+    <i class="fas fa-quote-left"></i>
+    <p id="ecoQuote">Loading...</p>
+</div>
+
+<!-- ECO TIPS -->
+<div class="eco-tips-grid">
+    <div class="eco-tip">
+        <div class="ti">🗑️</div>
+        <h4>Optimise Routes</h4>
+        <p>Shorter routes mean less fuel. Every km saved reduces CO₂ by ~0.21 kg per vehicle.</p>
+    </div>
+    <div class="eco-tip" style="border-left-color:#3a8fc9">
+        <div class="ti">📊</div>
+        <h4>Monitor Missed Pickups</h4>
+        <p>Uncollected waste releases methane — 25× more potent than CO₂ — as it decomposes.</p>
+    </div>
+    <div class="eco-tip" style="border-left-color:#f0a500">
+        <div class="ti">🏙️</div>
+        <h4>Resolve Complaints Fast</h4>
+        <p>Overflowing bins leach toxins into groundwater within 48 hours if unaddressed.</p>
+    </div>
+    <div class="eco-tip" style="border-left-color:#2da866">
+        <div class="ti">🌿</div>
+        <h4>Track Performance</h4>
+        <p>Data-driven decisions can improve collection efficiency by up to 30%, cutting emissions.</p>
+    </div>
+</div>
+
+<!-- ENVIRONMENTAL IMPACT -->
+<div class="eco-impact">
+    <h3><i class="fas fa-globe-asia" style="color:#1a7a4a;margin-right:8px"></i>System Environmental Impact</h3>
+    <div class="impact-grid">
+        <div class="impact-item">
+            <div class="impact-num" id="co2Count">0</div>
+            <div class="impact-label">kg CO₂ prevented (est.)</div>
+        </div>
+        <div class="impact-item">
+            <div class="impact-num">{{ stats.collected }}</div>
+            <div class="impact-label">Successful collections</div>
+        </div>
+        <div class="impact-item">
+            <div class="impact-num">{{ stats.total_bins }}</div>
+            <div class="impact-label">Active waste points managed</div>
+        </div>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-trash-alt"></i></div><div class="stat-info"><h3>{{ stats.total_bins }}</h3><p>Total Bins</p></div></div>
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-route"></i></div><div class="stat-info"><h3>{{ stats.total_routes }}</h3><p>Total Routes</p></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3>{{ stats.collected }}</h3><p>Collected</p></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-exclamation-circle"></i></div><div class="stat-info"><h3>{{ stats.pending_complaints }}</h3><p>Pending Complaints</p></div></div>
+    <div class="stat-card"><div class="stat-icon red"><i class="fas fa-times-circle"></i></div><div class="stat-info"><h3>{{ stats.not_collected }}</h3><p>Missed Pickups</p></div></div>
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-clipboard-list"></i></div><div class="stat-info"><h3>{{ stats.total_collections }}</h3><p>Total Records</p></div></div>
+</div>
+
+<!-- ANALYTICS CHARTS - ALL BAR GRAPHS -->
+<div class="grid-2" style="margin-bottom:28px">
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-chart-bar" style="color:#1a7a4a;margin-right:8px"></i>Collections by Status (7 Days)</h3></div>
+        <div class="card-body" style="min-height:280px">
+            <canvas id="collectionsChart" style="width:100%;height:100%"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-chart-bar" style="color:#f0a500;margin-right:8px"></i>Complaints by Status</h3></div>
+        <div class="card-body" style="min-height:280px">
+            <canvas id="complaintsChart" style="width:100%;height:100%"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="grid-3" style="margin-bottom:28px">
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-chart-bar" style="color:#1a7a4a;margin-right:8px"></i>Bins by Status</h3></div>
+        <div class="card-body" style="min-height:280px">
+            <canvas id="binsChart" style="width:100%;height:100%"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-chart-bar" style="color:#3a8fc9;margin-right:8px"></i>Driver Performance</h3></div>
+        <div class="card-body" style="min-height:280px">
+            <canvas id="driversChart" style="width:100%;height:100%"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-chart-bar" style="color:#2da866;margin-right:8px"></i>User Roles Distribution</h3></div>
+        <div class="card-body" style="min-height:280px">
+            <canvas id="usersChart" style="width:100%;height:100%"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:28px">
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-chart-bar" style="color:#e04040;margin-right:8px"></i>Collection Performance</h3></div>
+        <div class="card-body" style="min-height:280px">
+            <canvas id="collectionStatusChart" style="width:100%;height:100%"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-chart-bar" style="color:#3a8fc9;margin-right:8px"></i>System Statistics</h3></div>
+        <div class="card-body" style="min-height:280px">
+            <canvas id="statsChart" style="width:100%;height:100%"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-exclamation-circle" style="color:#f0a500;margin-right:8px"></i>Recent Complaints</h3><a href="{{ url_for('admin.complaints') }}" class="btn btn-secondary btn-sm">View All</a></div>
+        <div class="table-wrap"><table><thead><tr><th>Citizen</th><th>Type</th><th>Status</th></tr></thead><tbody>
+        {% for c in recent_complaints %}
+        <tr><td>{{ c.user_name }}</td><td>{{ c.complaint_type }}</td><td>
+            {% if c.status=='Pending'%}<span class="badge orange">{{ c.status }}</span>
+            {% elif c.status=='Resolved'%}<span class="badge green">{{ c.status }}</span>
+            {% else %}<span class="badge blue">{{ c.status }}</span>{% endif %}
+        </td></tr>
+        {% else %}<tr><td colspan="3" style="text-align:center;color:#999;padding:24px">No complaints yet</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-clipboard-check" style="color:#1a7a4a;margin-right:8px"></i>Recent Collections</h3><a href="{{ url_for('admin.collections') }}" class="btn btn-secondary btn-sm">View All</a></div>
+        <div class="table-wrap"><table><thead><tr><th>Driver</th><th>Bin</th><th>Status</th></tr></thead><tbody>
+        {% for col in recent_collections %}
+        <tr><td>{{ col.driver_id[:8] }}...</td><td>{{ col.bin_id }}</td><td>
+            {% if col.status=='Collected'%}<span class="badge green">{{ col.status }}</span>
+            {% elif col.status=='Partially'%}<span class="badge orange">{{ col.status }}</span>
+            {% else %}<span class="badge red">{{ col.status }}</span>{% endif %}
+        </td></tr>
+        {% else %}<tr><td colspan="3" style="text-align:center;color:#999;padding:24px">No collections yet</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:24px">
+    <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap">
+        <a href="{{ url_for('admin.add_bin') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Bin</a>
+        <a href="{{ url_for('admin.add_driver') }}" class="btn btn-accent"><i class="fas fa-user-plus"></i> Add Driver</a>
+        <a href="{{ url_for('admin.assign_route') }}" class="btn btn-outline"><i class="fas fa-route"></i> Assign Route</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Use Intersection Observer for lazy loading charts
+    const chartObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const canvas = entry.target;
+                const chartId = canvas.id;
+                if (chartId && !canvas.chartInitialized) {
+                    canvas.chartInitialized = true;
+                    initializeChart(chartId);
+                }
+            }
+        });
+    }, { threshold: 0.1 });
+
+    // Observe all chart canvases
+    document.querySelectorAll('canvas[id$="Chart"]').forEach(canvas => {
+        chartObserver.observe(canvas);
+    });
+
+    function initializeChart(chartId) {
+        try {
+            switch(chartId) {
+                case 'collectionsChart':
+                    initializeCollectionsChart();
+                    break;
+                case 'complaintsChart':
+                    initializeComplaintsChart();
+                    break;
+                case 'binsChart':
+                    initializeBinsChart();
+                    break;
+                case 'driversChart':
+                    initializeDriversChart();
+                    break;
+                case 'usersChart':
+                    initializeUsersChart();
+                    break;
+                case 'collectionStatusChart':
+                    initializeCollectionStatusChart();
+                    break;
+                case 'statsChart':
+                    initializeStatsChart();
+                    break;
+            }
+        } catch (error) {
+            console.error('Error initializing chart ' + chartId + ':', error);
+        }
+    }
+
+    function initializeCollectionsChart() {
+        const datesData = {{ dates_json|safe }};
+        const collectedData = {{ collected_data_json|safe }};
+        const partiallyData = {{ partially_data_json|safe }};
+        const notCollectedData = {{ not_collected_data_json|safe }};
+        const ctx1 = document.getElementById('collectionsChart');
+        if (!ctx1) return;
+        
+        new Chart(ctx1.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: datesData.length > 0 ? datesData : ['No data'],
+                datasets: [{
+                    label: 'Collected',
+                    data: collectedData.length > 0 ? collectedData : [0],
+                    backgroundColor: '#1a7a4a',
+                    borderRadius: 4
+                }, {
+                    label: 'Partially Collected',
+                    data: partiallyData.length > 0 ? partiallyData : [0],
+                    backgroundColor: '#f0a500',
+                    borderRadius: 4
+                }, {
+                    label: 'Not Collected',
+                    data: notCollectedData.length > 0 ? notCollectedData : [0],
+                    backgroundColor: '#e04040',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: undefined,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {boxWidth: 12, padding: 12}
+                    },
+                    tooltip: {callbacks: {label: function(ctx) {return ctx.dataset.label + ': ' + ctx.formattedValue;}}}
+                },
+                scales: {
+                    x: {stacked: false, title: {display: true, text: 'Date'}},
+                    y: {beginAtZero: true, title: {display: true, text: 'Count'}}
+                }
+            }
+        });
+    }
+
+    // Complaint status bar chart
+    function initializeComplaintsChart() {
+        const ctx2 = document.getElementById('complaintsChart');
+        if (!ctx2) return;
+        const complaintData = {{ complaint_status_data_json|safe }};
+        new Chart(ctx2.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(complaintData).length > 0 ? Object.keys(complaintData) : ['No data'],
+                datasets: [{
+                    label: 'Count',
+                    data: Object.values(complaintData).length > 0 ? Object.values(complaintData) : [0],
+                    backgroundColor: ['#f0a500', '#1a7a4a', '#3a8fc9', '#e04040']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: undefined,
+                plugins: {
+                    legend: {display: false},
+                    tooltip: {callbacks: {label: function(ctx) {return 'Count: ' + ctx.formattedValue;}}}
+                },
+                scales: {
+                    x: {title: {display: true, text: 'Status'}},
+                    y: {beginAtZero: true, title: {display: true, text: 'Count'}}
+                }
+            }
+        });
+    }
+
+    // Bin status bar chart
+    function initializeBinsChart() {
+        const ctx3 = document.getElementById('binsChart');
+        if (!ctx3) return;
+        const binData = {{ bin_status_data_json|safe }};
+        new Chart(ctx3.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(binData).length > 0 ? Object.keys(binData) : ['No data'],
+                datasets: [{
+                    label: 'Bins',
+                    data: Object.values(binData).length > 0 ? Object.values(binData) : [0],
+                    backgroundColor: ['#1a7a4a', '#f0a500', '#e04040', '#3a8fc9']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {legend: {display: false}, tooltip: {callbacks: {label: function(ctx) {return 'Count: ' + ctx.formattedValue;}}}},
+                scales: {
+                    x: {title: {display: true, text: 'Status'}},
+                    y: {beginAtZero: true, title: {display: true, text: 'Bins'}}
+                }
+            }
+        });
+    }
+
+    function initializeDriversChart() {
+        const ctx4 = document.getElementById('driversChart');
+        if (!ctx4) return;
+        const driverData = {{ driver_collection_data_json|safe }};
+        new Chart(ctx4.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: driverData.length > 0 ? driverData.map(d => d.name) : ['No data'],
+                datasets: [{
+                    label: 'Collections',
+                    data: driverData.length > 0 ? driverData.map(d => d.count) : [0],
+                    backgroundColor: '#3a8fc9',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: undefined,
+                plugins: {legend: {display: false}, tooltip: {callbacks: {label: function(ctx) {return 'Collections: ' + ctx.formattedValue;}}}},
+                scales: {
+                    x: {title: {display: true, text: 'Driver'}, ticks: {maxRotation: 45, minRotation: 0}},
+                    y: {beginAtZero: true, title: {display: true, text: 'Count'}}
+                }
+            }
+        });
+    }
+
+    function initializeUsersChart() {
+        const ctx5 = document.getElementById('usersChart');
+        if (!ctx5) return;
+        const userData = {{ user_role_data_json|safe }};
+        new Chart(ctx5.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(userData).length > 0 ? Object.keys(userData).map(r => r.charAt(0).toUpperCase() + r.slice(1)) : ['No data'],
+                datasets: [{
+                    label: 'Users',
+                    data: Object.values(userData).length > 0 ? Object.values(userData) : [0],
+                    backgroundColor: ['#1a7a4a', '#3a8fc9', '#f0a500']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {legend: {display: false}, tooltip: {callbacks: {label: function(ctx) {return 'Count: ' + ctx.formattedValue;}}}},
+                scales: {
+                    x: {title: {display: true, text: 'Role'}},
+                    y: {beginAtZero: true, title: {display: true, text: 'Users'}}
+                }
+            }
+        });
+    }
+
+    function initializeCollectionStatusChart() {
+        const ctx6 = document.getElementById('collectionStatusChart');
+        if (!ctx6) return;
+        const stats = {{ stats|tojson|safe }};
+        new Chart(ctx6.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['Collected', 'Partially', 'Missed'],
+                datasets: [{
+                    label: 'Count',
+                    data: [stats.collected || 0, (stats.total_collections - stats.collected - stats.not_collected) || 0, stats.not_collected || 0],
+                    backgroundColor: ['#1a7a4a', '#f0a500', '#e04040'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {legend: {display: false}, tooltip: {callbacks: {label: function(ctx) {return 'Count: ' + ctx.formattedValue;}}}},
+                scales: {
+                    x: {title: {display: true, text: 'Collection Status'}},
+                    y: {beginAtZero: true, title: {display: true, text: 'Count'}}
+                }
+            }
+        });
+    }
+
+    function initializeStatsChart() {
+        const ctx7 = document.getElementById('statsChart');
+        if (!ctx7) return;
+        const stats = {{ stats|tojson|safe }};
+        new Chart(ctx7.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['Total Bins', 'Total Routes', 'Total Collections', 'Pending Complaints'],
+                datasets: [{
+                    label: 'Count',
+                    data: [stats.total_bins || 0, stats.total_routes || 0, stats.total_collections || 0, stats.pending_complaints || 0],
+                    backgroundColor: ['#1a7a4a', '#3a8fc9', '#2da866', '#f0a500'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {legend: {display: false}, tooltip: {callbacks: {label: function(ctx) {return 'Count: ' + ctx.formattedValue;}}}},
+                scales: {
+                    x: {title: {display: true, text: 'Metric'}},
+                    y: {beginAtZero: true, title: {display: true, text: 'Count'}}
+                }
+            }
+        });
+    }
+</script>
+
+<script>
+    // Animate CO2 counter
+    const target = parseFloat(({{ stats.collected }} * 2.5).toFixed(1));
+    let count = 0, step = target / 60;
+    const t = setInterval(() => {
+        count = Math.min(count + step, target);
+        document.getElementById('co2Count').textContent = count.toFixed(1);
+        if (count >= target) clearInterval(t);
+    }, 30);
+</script>
+{% endblock %}

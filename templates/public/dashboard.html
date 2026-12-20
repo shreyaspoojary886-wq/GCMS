@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Citizen Dashboard{% endblock %}
+{% block page_title %}Citizen Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.eco-banner { background:linear-gradient(135deg,#0f3d22 0%,#1a7a4a 55%,#2da866 100%); border-radius:16px; padding:28px 32px; margin-bottom:24px; position:relative; overflow:hidden; }
+.eco-banner::before { content:''; position:absolute; top:-50px; right:-50px; width:180px; height:180px; background:rgba(255,255,255,0.05); border-radius:50%; }
+.eco-banner h2 { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:white; margin-bottom:6px; }
+.eco-banner p  { color:rgba(255,255,255,0.75); font-size:13px; line-height:1.6; max-width:460px; }
+.eco-tag { background:rgba(255,255,255,0.15); color:white; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:600; }
+.eco-leaf { font-size:72px; opacity:.1; position:absolute; right:28px; top:50%; transform:translateY(-50%); }
+.citizen-eco-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+.citizen-eco-card { background:white; border-radius:14px; padding:20px; box-shadow:0 4px 24px rgba(15,31,23,.09); border-bottom:4px solid #1a7a4a; }
+.citizen-eco-card.blue  { border-bottom-color:#3a8fc9; }
+.citizen-eco-card.orange{ border-bottom-color:#f0a500; }
+.citizen-eco-card .ico  { font-size:30px; margin-bottom:10px; }
+.citizen-eco-card h4 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-bottom:5px; }
+.citizen-eco-card p  { font-size:12px; color:#6b7a72; line-height:1.5; }
+.eco-action { background:white; border-radius:14px; padding:22px; box-shadow:0 4px 24px rgba(15,31,23,.09); margin-bottom:24px; border-left:4px solid #2da866; }
+.eco-action h3 { font-family:'Syne',sans-serif; font-size:15px; margin-bottom:14px; color:#0f1f17; }
+.eco-action-list { display:flex; flex-direction:column; gap:10px; }
+.eco-action-item { display:flex; align-items:center; gap:12px; padding:12px 16px; background:#f8faf9; border-radius:10px; font-size:13px; }
+.eco-action-item .ai { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.eco-fact { background:#fff8e6; border-radius:12px; padding:14px 20px; margin-bottom:24px; display:flex; align-items:center; gap:14px; border-left:4px solid #f0a500; }
+.eco-fact i { color:#f0a500; font-size:20px; flex-shrink:0; }
+.eco-fact p { font-size:13px; color:#5a4500; line-height:1.5; }
+@media(max-width:700px){ .citizen-eco-grid{grid-template-columns:1fr;} }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ENVIRONMENT AWARENESS BANNER -->
+<div class="eco-banner">
+    <div>
+        <h2>🌿 Your Voice Protects the Environment</h2>
+        <p>When you report an overflowing bin or a missed pickup, you are not just complaining — you are actively protecting your neighbourhood's air, water, and soil quality for generations to come.</p>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <span class="eco-tag">🗑️ Report Issues</span>
+            <span class="eco-tag">🌊 Protect Waterways</span>
+            <span class="eco-tag">🤝 Community Action</span>
+            <span class="eco-tag">🌱 Cleaner Tomorrow</span>
+        </div>
+    </div>
+    <i class="fas fa-seedling eco-leaf"></i>
+</div>
+
+<!-- DID YOU KNOW FACT -->
+<div class="eco-fact">
+    <i class="fas fa-lightbulb"></i>
+    <p id="ecoFact">Loading environmental fact...</p>
+</div>
+
+<!-- CITIZEN ECO AWARENESS CARDS -->
+<div class="citizen-eco-grid">
+    <div class="citizen-eco-card">
+        <div class="ico">🧫</div>
+        <h4>Uncollected Waste Spreads Disease</h4>
+        <p>Overflowing bins breed mosquitoes and rodents within 24 hours. Reporting quickly prevents diseases like dengue and leptospirosis from spreading.</p>
+    </div>
+    <div class="citizen-eco-card blue">
+        <div class="ico">💧</div>
+        <h4>Waste Pollutes Your Drinking Water</h4>
+        <p>Plastic and chemical waste seeps into groundwater within days. Your complaint triggers a cleanup that protects the water supply for thousands.</p>
+    </div>
+    <div class="citizen-eco-card orange">
+        <div class="ico">🌬️</div>
+        <h4>Rotting Waste Harms Air Quality</h4>
+        <p>Decomposing organic waste releases toxic hydrogen sulphide and ammonia gases. Timely collection keeps your neighbourhood's air clean and safe.</p>
+    </div>
+</div>
+
+<!-- WHAT YOU CAN DO -->
+<div class="eco-action">
+    <h3><i class="fas fa-hand-point-right" style="color:#1a7a4a;margin-right:8px"></i>How You Can Help the Environment</h3>
+    <div class="eco-action-list">
+        <div class="eco-action-item">
+            <div class="ai" style="background:#e8f5ee;color:#1a7a4a">📢</div>
+            <div><strong>Report overflowing bins immediately</strong> — Don't wait. Every hour of delay increases contamination risk.</div>
+        </div>
+        <div class="eco-action-item">
+            <div class="ai" style="background:#e6f3ff;color:#3a8fc9">📷</div>
+            <div><strong>Attach photos to your complaints</strong> — Photos help authorities prioritise and respond faster to serious issues.</div>
+        </div>
+        <div class="eco-action-item">
+            <div class="ai" style="background:#fff3dc;color:#c07000">🔄</div>
+            <div><strong>Segregate your waste at home</strong> — Wet, dry, and hazardous waste should be separated before disposal.</div>
+        </div>
+        <div class="eco-action-item">
+            <div class="ai" style="background:#e8f5ee;color:#1a7a4a">👁️</div>
+            <div><strong>Track your complaint status</strong> — Follow up on pending issues to ensure they are resolved promptly.</div>
+        </div>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-clipboard-list"></i></div><div class="stat-info"><h3>{{ stats.total }}</h3><p>Total Complaints</p></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-clock"></i></div><div class="stat-info"><h3>{{ stats.pending }}</h3><p>Pending</p></div></div>
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-spinner"></i></div><div class="stat-info"><h3>{{ stats.in_progress }}</h3><p>In Progress</p></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3>{{ stats.resolved }}</h3><p>Resolved</p></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>My Recent Complaints</h3>
+        <a href="{{ url_for('public.new_complaint') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> New Complaint</a>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Type</th><th>Bin</th><th>Description</th><th>Status</th><th>Remarks</th><th>Date</th></tr></thead><tbody>
+    {% for c in complaints %}
+    <tr>
+        <td><span class="badge blue">{{ c.complaint_type }}</span></td>
+        <td>{{ c.bin_id or '—' }}</td>
+        <td style="max-width:200px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.description }}</td>
+        <td>{% if c.status=='Pending'%}<span class="badge orange">{{ c.status }}</span>{% elif c.status=='Resolved'%}<span class="badge green">{{ c.status }}</span>{% else %}<span class="badge blue">{{ c.status }}</span>{% endif %}</td>
+        <td style="font-size:13px;color:#666">{{ c.admin_remarks or '—' }}</td>
+        <td style="font-size:12px">{{ c.created_at.strftime('%d %b %Y') if c.created_at else '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" style="text-align:center;padding:48px;color:#999">
+        <i class="fas fa-clipboard" style="font-size:36px;color:#d5e3da;display:block;margin-bottom:12px"></i>
+        No complaints yet. <a href="{{ url_for('public.new_complaint') }}" style="color:#1a7a4a">File one now</a>.
+    </td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+
+{% set chatbot_api = url_for('public.chat') %}
+<div id="chatbot-wrapper">
+    {% include 'chatbot.html' %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const widget = document.getElementById('chatbot-widget');
+        if (widget) {
+            widget.setAttribute('data-api-url', '{{ chatbot_api }}');
+        }
+    });
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const facts = [
+    "💡 <strong>Did you know?</strong> A single plastic bottle takes up to 450 years to decompose in a landfill.",
+    "💡 <strong>Did you know?</strong> Recycling one aluminium can saves enough energy to power a TV for 3 hours.",
+    "💡 <strong>Did you know?</strong> Over 8 million tonnes of plastic enter our oceans every year — equal to a truckload every minute.",
+    "💡 <strong>Did you know?</strong> Food waste in landfills produces methane, a greenhouse gas 25x more potent than CO₂.",
+    "💡 <strong>Did you know?</strong> Composting organic waste can reduce household waste by up to 30%.",
+    "💡 <strong>Did you know?</strong> Proper waste management can prevent up to 1.5 billion tonnes of CO₂ emissions annually.",
+];
+let fi = Math.floor(Math.random() * facts.length);
+function rotateFact(){ document.getElementById('ecoFact').innerHTML = facts[fi++ % facts.length]; }
+rotateFact(); setInterval(rotateFact, 6000);
+</script>
+{% endblock %}

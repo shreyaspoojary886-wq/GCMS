@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Routes{% endblock %}
+{% block page_title %}My Routes{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Assigned Routes</h2></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+{% for r in routes %}
+<div class="card">
+    <div class="card-body">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+            <div>
+                <h3 style="font-family:Syne;font-size:17px">{{ r.route_name }}</h3>
+                <p style="color:#888;font-size:13px;margin-top:4px"><i class="fas fa-calendar"></i> {{ r.date }} &nbsp;|&nbsp; <i class="fas fa-trash"></i> {{ r.bin_ids|length }} bins assigned</p>
+                {% if r.notes %}<p style="font-size:13px;color:#666;margin-top:6px;font-style:italic">{{ r.notes }}</p>{% endif %}
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+                {% if r.status == 'Completed' %}
+                <span class="badge green"><i class="fas fa-check-circle"></i> Completed</span>
+                {% else %}
+                <span class="badge orange">{{ r.status }}</span>
+                <a href="{{ url_for('driver.collect', route_id=r._id) }}" class="btn btn-primary btn-sm"><i class="fas fa-camera"></i> Record Collection</a>
+                {% endif %}
+            </div>
+        </div>
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">
+            {% for bid in r.bin_ids %}
+            <span class="badge gray"><i class="fas fa-trash"></i> {{ bid }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card"><div class="card-body" style="text-align:center;padding:48px;color:#999">
+    <i class="fas fa-route" style="font-size:40px;margin-bottom:12px;color:#d0ddd5"></i>
+    <p>No routes have been assigned to you yet.</p>
+</div></div>
+{% endfor %}
+</div>
+{% endblock %}

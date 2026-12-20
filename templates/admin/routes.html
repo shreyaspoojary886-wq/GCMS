@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Routes{% endblock %}
+{% block page_title %}Routes{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Route Management</h2><p>{{ routes|length }} routes assigned — admin full control</p></div>
+    <a href="{{ url_for('admin.assign_route') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Assign Route</a>
+</div>
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Route Name</th><th>Driver</th><th>Date</th><th>Bins</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for r in routes %}
+            <tr>
+                <td><strong>{{ r.route_name }}</strong></td>
+                <td>{{ r.driver_name }}</td>
+                <td>{{ r.date }}</td>
+                <td><span class="badge blue">{{ r.bin_ids|length }} bins</span></td>
+                <td>
+                    {% if r.status == 'Completed' %}<span class="badge green">{{ r.status }}</span>
+                    {% elif r.status == 'In Progress' %}<span class="badge blue">{{ r.status }}</span>
+                    {% else %}<span class="badge orange">{{ r.status }}</span>{% endif %}
+                </td>
+                <td style="font-size:13px;color:#888;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.notes or '—' }}</td>
+                <td>
+                    <div style="display:flex;gap:8px">
+                        <a href="{{ url_for('admin.edit_route', route_id=r._id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</a>
+                        <button onclick="confirmDelete('{{ r._id }}','{{ r.route_name }}')" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:#999">No routes assigned yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+    <div style="background:white;border-radius:16px;padding:32px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+        <div style="width:60px;height:60px;background:#ffe8e8;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;color:#e04040">
+            <i class="fas fa-trash-alt"></i>
+        </div>
+        <h3 style="font-family:Syne;margin-bottom:8px">Delete Route?</h3>
+        <p style="color:#6b7a72;font-size:14px;margin-bottom:24px">You are about to delete route <strong id="routeName"></strong>. This cannot be undone.</p>
+        <form id="deleteForm" method="POST">
+            <div style="display:flex;gap:12px;justify-content:center">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Yes, Delete</button>
+                <button type="button" onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function confirmDelete(id, name) {
+    document.getElementById('routeName').textContent = name;
+    document.getElementById('deleteForm').action = '/admin/routes/delete/' + id;
+    document.getElementById('deleteModal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('deleteModal').style.display = 'none'; }
+document.getElementById('deleteModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+</script>
+{% endblock %}

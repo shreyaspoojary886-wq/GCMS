@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Manage Bins{% endblock %}
+{% block page_title %}Garbage Bins{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Manage Bins</h2><p>{{ bins|length }} bins registered in the system</p></div>
+    <a href="{{ url_for('admin.add_bin') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add New Bin</a>
+</div>
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Bin ID</th><th>Location</th><th>Address</th><th>Capacity</th><th>Status</th><th>Coordinates</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for bin in bins %}
+            <tr>
+                <td><strong>{{ bin.bin_id }}</strong></td>
+                <td>{{ bin.location }}</td>
+                <td>{{ bin.address }}</td>
+                <td>{{ bin.capacity }} kg</td>
+                <td>
+                    {% if bin.status == 'Active' %}<span class="badge green"><i class="fas fa-circle" style="font-size:8px"></i> {{ bin.status }}</span>
+                    {% else %}<span class="badge gray">{{ bin.status }}</span>{% endif %}
+                </td>
+                <td style="font-size:12px;color:#999">{{ bin.lat }}, {{ bin.lng }}</td>
+                <td>
+                    <a href="{{ url_for('admin.edit_bin', bin_id=bin._id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i></a>
+                    <form method="POST" action="{{ url_for('admin.delete_bin', bin_id=bin._id) }}" style="display:inline" onsubmit="return confirm('Delete this bin?')">
+                        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:#999">No bins added yet. <a href="{{ url_for('admin.add_bin') }}" style="color:#1a7a4a">Add one now</a>.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

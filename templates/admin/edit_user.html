@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Edit User{% endblock %}
+{% block page_title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Edit User</h2>
+        <p>Modify user account details — admin only</p>
+    </div>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Users</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:start">
+
+    <!-- User info card -->
+    <div class="card">
+        <div style="padding:28px;text-align:center;
+            {% if user.role == 'admin' %}background:linear-gradient(135deg,#ffe8e8,#fff);
+            {% elif user.role == 'driver' %}background:linear-gradient(135deg,#fff3dc,#fff);
+            {% else %}background:linear-gradient(135deg,#e8f5ee,#fff);{% endif %}
+            border-bottom:1px solid #f0f4f1">
+            <div style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-weight:800;font-family:Syne;font-size:28px;
+                {% if user.role == 'admin' %}background:#ffe8e8;color:#c02020;
+                {% elif user.role == 'driver' %}background:#fff3dc;color:#c07000;
+                {% else %}background:#e8f5ee;color:#1a7a4a;{% endif %}">
+                {{ user.name[0].upper() }}
+            </div>
+            <h3 style="font-family:Syne;font-size:18px;margin-bottom:6px">{{ user.name }}</h3>
+            {% if user.role == 'admin' %}
+                <span class="badge red"><i class="fas fa-user-shield"></i> Admin</span>
+            {% elif user.role == 'driver' %}
+                <span class="badge orange"><i class="fas fa-truck"></i> Driver</span>
+            {% else %}
+                <span class="badge green"><i class="fas fa-user"></i> Citizen</span>
+            {% endif %}
+        </div>
+        <div style="padding:20px">
+            <div style="display:flex;flex-direction:column;gap:12px;font-size:13px">
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:#888"><i class="fas fa-envelope" style="width:16px"></i> Email</span>
+                    <span style="font-weight:500;max-width:160px;text-align:right;word-break:break-all">{{ user.email }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:#888"><i class="fas fa-phone" style="width:16px"></i> Phone</span>
+                    <span style="font-weight:500">{{ user.phone or '—' }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:#888"><i class="fas fa-id-badge" style="width:16px"></i> User ID</span>
+                    <span style="font-size:10px;color:#aaa;max-width:120px;word-break:break-all">{{ user._id }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:#888"><i class="fas fa-toggle-on" style="width:16px"></i> Status</span>
+                    {% if user.get('is_active', True) %}
+                        <span style="color:#1a7a4a;font-weight:600">● Active</span>
+                    {% else %}
+                        <span style="color:#999;font-weight:600">● Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit form card -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-edit" style="color:#1a7a4a;margin-right:8px"></i>Edit Details</h3>
+            <span class="badge orange"><i class="fas fa-shield-alt"></i> Admin Only</span>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <div style="position:relative">
+                            <i class="fas fa-user" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#b0c4bb"></i>
+                            <input type="text" name="name" class="form-control" style="padding-left:38px"
+                                   value="{{ user.name }}" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <div style="position:relative">
+                            <i class="fas fa-phone" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#b0c4bb"></i>
+                            <input type="tel" name="phone" class="form-control" style="padding-left:38px"
+                                   value="{{ user.phone or '' }}" placeholder="Phone number"
+                                   pattern="[0-9]{10}" minlength="10" maxlength="10" inputmode="numeric"
+                                   title="Enter a 10-digit phone number">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    <div style="position:relative">
+                        <i class="fas fa-envelope" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#b0c4bb"></i>
+                        <input type="email" name="email" class="form-control" style="padding-left:38px"
+                               value="{{ user.email }}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role *</label>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap">
+                        {% for role_opt, icon, color in [('admin','user-shield','#c02020'),('driver','truck','#c07000'),('public','user','#1a7a4a')] %}
+                        <label style="display:flex;align-items:center;gap:8px;padding:11px 18px;border:2px solid #dde8e2;border-radius:8px;cursor:pointer;flex:1;min-width:110px;transition:border-color .2s"
+                               onclick="this.style.borderColor='{{ color }}'">
+                            <input type="radio" name="role" value="{{ role_opt }}"
+                                   {% if user.role == role_opt %}checked{% endif %} required
+                                   style="accent-color:{{ color }}">
+                            <span style="font-weight:600;color:{{ color }}">
+                                <i class="fas fa-{{ icon }}"></i>
+                                {{ role_opt | capitalize }}
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        New Password <span style="color:#888;font-weight:400">(leave blank to keep current)</span>
+                    </label>
+                    <div style="position:relative">
+                        <i class="fas fa-lock" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#b0c4bb"></i>
+                        <input type="password" name="password" class="form-control" style="padding-left:38px"
+                               placeholder="Enter new password to change it">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Status</label>
+                    <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:#f8faf9;border-radius:8px;border:1.5px solid #d4e0d9">
+                        <input type="checkbox" name="is_active" id="isActive"
+                               style="width:18px;height:18px;accent-color:#1a7a4a"
+                               {% if user.get('is_active', True) %}checked{% endif %}>
+                        <label for="isActive" style="cursor:pointer;font-size:14px;font-weight:500">
+                            Active — user can log in and use the system
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:12px;margin-top:4px">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">Cancel</a>
+                    {% if user._id|string != current_user.id %}
+                    <button type="button" onclick="confirmDelete('{{ user._id }}','{{ user.name }}')"
+                            class="btn btn-danger" style="margin-left:auto">
+                        <i class="fas fa-trash"></i> Delete User
+                    </button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+    <div style="background:white;border-radius:16px;padding:32px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+        <div style="width:60px;height:60px;background:#ffe8e8;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;color:#e04040">
+            <i class="fas fa-user-times"></i>
+        </div>
+        <h3 style="font-family:Syne;margin-bottom:8px">Delete User?</h3>
+        <p style="color:#6b7a72;font-size:14px;margin-bottom:24px">
+            Permanently delete <strong id="deleteUserName"></strong>?<br>This cannot be undone.
+        </p>
+        <form id="deleteForm" method="POST">
+            <div style="display:flex;gap:12px;justify-content:center">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Yes, Delete</button>
+                <button type="button" onclick="document.getElementById('deleteModal').style.display='none'" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDelete(id, name) {
+    document.getElementById('deleteUserName').textContent = name;
+    document.getElementById('deleteForm').action = '/admin/users/delete/' + id;
+    document.getElementById('deleteModal').style.display = 'flex';
+}
+document.getElementById('deleteModal').addEventListener('click', function(e){
+    if (e.target === this) this.style.display = 'none';
+});
+</script>
+{% endblock %}
